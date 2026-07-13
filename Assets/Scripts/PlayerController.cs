@@ -206,6 +206,15 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    public void OnBowAttack(InputAction.CallbackContext context)
+    {
+        
+        if (context.started)
+        {
+            animator.SetTrigger(AnimationStrings.bowAttackTrigger);
+        }
+    }
+
     public void OnHit(int damage, Vector2 knockback)
     {
         
