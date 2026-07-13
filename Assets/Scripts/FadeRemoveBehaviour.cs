@@ -4,9 +4,10 @@ using UnityEngine;
 
 public class FadeRemoveBehaviour : StateMachineBehaviour
 {
-    public float fadeDelay = 0.5f; // Thời gian chờ trước khi bắt đầu mờ dần
+    public float fadeDelay = 0.0f; // Thời gian chờ trước khi bắt đầu mờ dần
     public float fadeTime = 2f;    // Thời gian để mờ hoàn toàn
     private float timeElapsed = 0f;
+    private float fadeDelayElapsed = 0f;
     SpriteRenderer spriteRenderer;
     GameObject objToRemove;
     Color startColor;
@@ -23,18 +24,26 @@ public class FadeRemoveBehaviour : StateMachineBehaviour
     // Hàm này được gọi trong mỗi khung hình (frame) khi đang ở State này
     override public void OnStateUpdate(Animator animator, AnimatorStateInfo stateInfo, int layerIndex)
     {
-        timeElapsed += Time.deltaTime;
-
-        if (timeElapsed > fadeDelay)
+        if (fadeDelay > fadeDelayElapsed)
         {
-            float newAlpha = startColor.a * (1 - (timeElapsed - fadeDelay) / fadeTime);
+            fadeDelayElapsed += Time.deltaTime;
+        }
+        else
+        {
+            timeElapsed += Time.deltaTime;
 
-            spriteRenderer.color = new Color(startColor.r, startColor.g, startColor.b, newAlpha);
-
-            if (timeElapsed > fadeDelay + fadeTime)
+            if (timeElapsed > fadeDelay)
             {
-                Destroy(objToRemove);
+                float newAlpha = startColor.a * (1 - (timeElapsed - fadeDelay) / fadeTime);
+
+                spriteRenderer.color = new Color(startColor.r, startColor.g, startColor.b, newAlpha);
+
+                if (timeElapsed > fadeDelay + fadeTime)
+                {
+                    Destroy(objToRemove);
+                }
             }
         }
+
     }
 }
