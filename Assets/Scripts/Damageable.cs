@@ -21,11 +21,11 @@ public class Damageable : MonoBehaviour
     [SerializeField] private int _health = 100;
     public int Health { 
         get { return _health; } 
-        set { 
-            _health = value; 
-            
+        set {
+            _health = Mathf.Clamp(value, 0, MaxHealth);
+
             // Nếu máu tụt xuống 0 hoặc thấp hơn -> Đổi trạng thái thành Chết
-            if(_health <= 0) { 
+            if (_health <= 0) { 
                 IsAlive = false; 
             } 
         } 
@@ -105,5 +105,15 @@ public class Damageable : MonoBehaviour
             return true;
         }
         return false;
+    }
+    public void ResetDamageable()
+    {
+        Health = MaxHealth;
+        IsAlive = true;
+
+        damageableHealed?.Invoke(
+            MaxHealth,
+            Health
+        );
     }
 }
