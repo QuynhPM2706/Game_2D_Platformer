@@ -18,6 +18,7 @@ public class Knight : MonoBehaviour
     [SerializeField]
     private WalkableDirection _walkDirection;
     private Vector2 walkDirectionVector = Vector2.right;
+    private Transform target;
 
     public WalkableDirection WalkDirection
     {
@@ -77,7 +78,8 @@ public class Knight : MonoBehaviour
 
     void Update()
     {
-        HasTarget = attackZone.detectedColliders.Count > 0;
+        target = FindTarget();
+        HasTarget = target != null;
         if(AttackCooldown > 0)
         {
             AttackCooldown -= Time.deltaTime;
@@ -86,24 +88,47 @@ public class Knight : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (touchingDirection.IsGrounded && touchingDirection.IsOnWall || cliffDetectionZone.detectedColliders.Count == 0)
-        {
-            FlipDirection();
-        }
-
-        // LƯU Ý: Chữ L trong LockVelocity đã được viết hoa cho khớp với file Damageable.cs
         if (!damageable.LockVelocity) 
         {
-            if(CanMove)
+            if (HasTarget && target != null)
             {
-                // THAY ĐỔI Ở ĐÂY: Ép gia tốc tăng dần đến giới hạn maxSpeed
-                rb.velocity = new Vector2(
-                    Mathf.Clamp(rb.velocity.x + (walkAcceleration * walkDirectionVector.x * Time.fixedDeltaTime), -maxSpeed, maxSpeed), 
-                    rb.velocity.y);
+                if (target.position.x > transform.position.x)
+                {
+                    WalkDirection = WalkableDirection.Right;
+                }
+                else if (target.position.x < transform.position.x)
+                {
+                    WalkDirection = WalkableDirection.Left;
+                }
+
+                if (CanMove)
+                {
+                    rb.velocity = new Vector2(
+                        Mathf.Clamp(rb.velocity.x + (walkAcceleration * walkDirectionVector.x * Time.fixedDeltaTime), -maxSpeed, maxSpeed),
+                        rb.velocity.y);
+                }
+                else
+                {
+                    rb.velocity = new Vector2(Mathf.Lerp(rb.velocity.x, 0, walkStopRate), rb.velocity.y);
+                }
             }
-            else 
+            else
             {
-                rb.velocity = new Vector2(Mathf.Lerp(rb.velocity.x, 0, walkStopRate), rb.velocity.y);
+                if (touchingDirection.IsGrounded && touchingDirection.IsOnWall || cliffDetectionZone.detectedColliders.Count == 0)
+                {
+                    FlipDirection();
+                }
+
+                if(CanMove)
+                {
+                    rb.velocity = new Vector2(
+                        Mathf.Clamp(rb.velocity.x + (walkAcceleration * walkDirectionVector.x * Time.fixedDeltaTime), -maxSpeed, maxSpeed), 
+                        rb.velocity.y);
+                }
+                else 
+                {
+                    rb.velocity = new Vector2(Mathf.Lerp(rb.velocity.x, 0, walkStopRate), rb.velocity.y);
+                }
             }
         }
    }
@@ -118,6 +143,24 @@ public class Knight : MonoBehaviour
         {
             WalkDirection = WalkableDirection.Right;
         }
+    }
+
+    private Transform FindTarget()
+    {
+        if (attackZone == null || attackZone.detectedColliders.Count == 0)
+        {
+            return null;
+        }
+
+        foreach (Collider2D collider in attackZone.detectedColliders)
+        {
+            if (collider != null && collider.CompareTag("Player"))
+            {
+                return collider.transform;
+            }
+        }
+
+        return null;
     }
 
     public void OnHit(int damage, Vector2 knockback)

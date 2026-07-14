@@ -286,6 +286,12 @@ AnimatorStateMachine:
   - {fileID: -8543412303113336542}
   m_EntryTransitions: []
   m_StateMachineTransitions:
+  - first: {fileID: 260885837156961353}
+    second:
+    - {fileID: -6136142608969983135}
+    - {fileID: -4719917613410628771}
+    - {fileID: 2485367286476833181}
+    - {fileID: 5154613415885538421}
   - first: {fileID: -8742598029690093093}
     second:
     - {fileID: -3095452157174055774}
@@ -296,12 +302,6 @@ AnimatorStateMachine:
   - first: {fileID: -5315443697433929271}
     second:
     - {fileID: 3336452923399013566}
-  - first: {fileID: 260885837156961353}
-    second:
-    - {fileID: -6136142608969983135}
-    - {fileID: -4719917613410628771}
-    - {fileID: 2485367286476833181}
-    - {fileID: 5154613415885538421}
   m_StateMachineBehaviours: []
   m_AnyStatePosition: {x: 320, y: 60, z: 0}
   m_EntryPosition: {x: -210, y: 170, z: 0}

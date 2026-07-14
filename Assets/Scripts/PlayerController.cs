@@ -15,6 +15,7 @@ public class PlayerController : MonoBehaviour
     TouchingDirection touchingDirection;
     Rigidbody2D rb;
     Animator animator;
+    bowAttack bowAttackComponent;
    
 
     // --- MỚI THÊM: Biến kiểm tra xem nhân vật có được phép di chuyển không ---
@@ -129,6 +130,12 @@ public class PlayerController : MonoBehaviour
         animator = GetComponent<Animator>();
         touchingDirection = GetComponent<TouchingDirection>();
         damageable = GetComponent<Damageable>();
+        // try to find bowAttack component on player or children
+        bowAttackComponent = GetComponent<bowAttack>();
+        if (bowAttackComponent == null)
+        {
+            bowAttackComponent = GetComponentInChildren<bowAttack>(true);
+        }
     }
 
     void Start()
@@ -137,6 +144,42 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        // Fallback: allow right-click to trigger bow attack even if Input System binding is broken.
+        if (IsAlive && CanMove)
+        {
+            bool rightClick = false;
+
+            // New Input System check
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse != null)
+            {
+                if (mouse.rightButton.wasPressedThisFrame)
+                {
+                    rightClick = true;
+                }
+            }
+
+            // Legacy Input fallback
+            if (UnityEngine.Input.GetMouseButtonDown(1))
+            {
+                rightClick = true;
+            }
+
+            if (rightClick)
+            {
+                Debug.Log("PlayerController: Right-click detected (fallback)");
+                animator.SetTrigger(AnimationStrings.bowAttackTrigger);
+                if (bowAttackComponent != null)
+                {
+                    bowAttackComponent.fireArrow();
+                }
+                else
+                {
+                    Debug.LogWarning("PlayerController: bowAttack component not found. Cannot fire arrow.");
+                }
+            }
+        }
+
     }
 
     void FixedUpdate()
@@ -208,10 +251,18 @@ public class PlayerController : MonoBehaviour
 
     public void OnBowAttack(InputAction.CallbackContext context)
     {
-        
         if (context.started)
         {
+            Debug.Log("PlayerController: OnBowAttack called");
             animator.SetTrigger(AnimationStrings.bowAttackTrigger);
+            if (bowAttackComponent != null)
+            {
+                bowAttackComponent.fireArrow();
+            }
+            else
+            {
+                Debug.LogWarning("PlayerController: bowAttack component not found. Ensure bowAttack is attached to player or a child object.");
+            }
         }
     }
 
