@@ -46,7 +46,7 @@ public class Damageable : MonoBehaviour
             // THÊM MỚI: Nếu trạng thái sống bị đổi thành false, kích hoạt sự kiện chết
             if (!value)
             {
-                damageableDeath?.Invoke();
+                damageableDeath.Invoke();
             }
         }
     }

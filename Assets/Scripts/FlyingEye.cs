@@ -14,7 +14,11 @@ public class FlyingEye : MonoBehaviour
     Rigidbody2D rb;
     Damageable damageable;
 
+    // Điểm tuần tra tiếp theo của FlyingEye
     Transform nextWaypoint;
+    // Mục tiêu hiện tại mà FlyingEye đang theo dõi (thường là người chơi)
+    Transform target;
+    // Chỉ số waypoint đang được dùng trong hành trình tuần tra
     int waypointNum = 0;
 
     public bool _hasTarget = false;
@@ -47,10 +51,11 @@ public class FlyingEye : MonoBehaviour
         damageable.damageableDeath.AddListener(OnDeath);
     }
 
-    // Update is called once per frame
+    // Mỗi frame kiểm tra xem có người chơi nào nằm trong vùng phát hiện không
     void Update()
     {
-        HasTarget = biteDetectionZone.detectedColliders.Count > 0;
+        target = FindTarget();
+        HasTarget = target != null;
     }
     private void FixedUpdate()
     {
@@ -68,57 +73,83 @@ public class FlyingEye : MonoBehaviour
     }
     private void Flight()
     {
-        //Fly to next waypoint
+        // Nếu đang có mục tiêu và mục tiêu vẫn hợp lệ thì bay theo người chơi
+        if (HasTarget && target != null)
+        {
+            Vector2 directionToTarget = (target.position - transform.position).normalized;
+            rb.velocity = directionToTarget * FlightSpeed;
+            UpdateDirection();
+            return;
+        }
+
+        // Nếu không có mục tiêu, quay lại tuần tra theo waypoint
         Vector2 directionToWaypoint = (nextWaypoint.position - transform.position).normalized;
 
-        //Check if we have reached the waypoint already
+        // Kiểm tra xem FlyingEye đã đến waypoint hiện tại chưa
         float distance = Vector2.Distance(nextWaypoint.position, transform.position);
 
         rb.velocity = directionToWaypoint * FlightSpeed;
         UpdateDirection();
-        //see if we need to switch waypoint
+
+        // Nếu đã đến waypoint, chuyển sang waypoint tiếp theo
         if (distance <= waypointReachedDistance)
         {
-            //switch to next waypoint 
             waypointNum++;
 
             if (waypointNum >= waypoints.Count)
             {
-                //Loop back to original waypoint
+                // Quay lại waypoint đầu tiên để lặp lại vòng tuần tra
                 waypointNum = 0;
-
             }
             nextWaypoint = waypoints[waypointNum];
         }
     }
 
+    // Tìm mục tiêu trong vùng phát hiện, ưu tiên là người chơi
+    private Transform FindTarget()
+    {
+        if (biteDetectionZone == null || biteDetectionZone.detectedColliders.Count == 0)
+        {
+            return null;
+        }
+
+        foreach (Collider2D collider in biteDetectionZone.detectedColliders)
+        {
+            if (collider != null && collider.CompareTag("Player"))
+            {
+                return collider.transform;
+            }
+        }
+
+        return null;
+    }
+
     private void UpdateDirection()
     {
         Vector3 locScale = transform.localScale;
+
+        // Nếu đang hướng sang phải mà vận tốc sang trái thì lật lại
         if (transform.localScale.x > 0)
         {
-            //facing the right
             if (rb.velocity.x < 0)
             {
-                //flip
                 transform.localScale = new Vector3(-1 * locScale.x, locScale.y, locScale.z);
             }
         }
         else
         {
-            //facing the left
+            // Nếu đang hướng sang trái mà vận tốc sang phải thì lật lại
             if (rb.velocity.x > 0)
             {
-                //flip
                 transform.localScale = new Vector3(-1 * locScale.x, locScale.y, locScale.z);
             }
         }
     }
     public void OnDeath()
     {
-        //dead flyier falls to the ground
-            rb.gravityScale = 2f;
-            rb.velocity = new Vector2(0, rb.velocity.y);
-            deathCollider.enabled = true;
+        // Khi chết, FlyingEye rơi xuống đất thay vì bay tiếp
+        rb.gravityScale = 2f;
+        rb.velocity = new Vector2(0, rb.velocity.y);
+        deathCollider.enabled = true;
     }
 }
