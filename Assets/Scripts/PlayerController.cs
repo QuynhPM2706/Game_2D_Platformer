@@ -169,14 +169,6 @@ public class PlayerController : MonoBehaviour
             {
                 Debug.Log("PlayerController: Right-click detected (fallback)");
                 animator.SetTrigger(AnimationStrings.bowAttackTrigger);
-                if (bowAttackComponent != null)
-                {
-                    bowAttackComponent.fireArrow();
-                }
-                else
-                {
-                    Debug.LogWarning("PlayerController: bowAttack component not found. Cannot fire arrow.");
-                }
             }
         }
 
@@ -251,18 +243,10 @@ public class PlayerController : MonoBehaviour
 
     public void OnBowAttack(InputAction.CallbackContext context)
     {
+        
         if (context.started)
         {
-            Debug.Log("PlayerController: OnBowAttack called");
             animator.SetTrigger(AnimationStrings.bowAttackTrigger);
-            if (bowAttackComponent != null)
-            {
-                bowAttackComponent.fireArrow();
-            }
-            else
-            {
-                Debug.LogWarning("PlayerController: bowAttack component not found. Ensure bowAttack is attached to player or a child object.");
-            }
         }
     }
 
