@@ -62,11 +62,12 @@ public class Damageable : MonoBehaviour
 
     public void Update() {
         if (isInvincible) {
+            timeSinceHit += Time.deltaTime;
             if(timeSinceHit > invincibilityTime) {
                 isInvincible = false;
                 timeSinceHit = 0;
+                LockVelocity = false;
             }
-            timeSinceHit += Time.deltaTime;
         }
     }
     
@@ -79,7 +80,7 @@ public class Damageable : MonoBehaviour
             timeSinceHit = 0;
             
             animator.SetTrigger(AnimationStrings.hitTrigger);
-            LockVelocity = true; 
+            LockVelocity = true;
             
             damageableHit?.Invoke(damage, knockback); 
             CharacterEvents.characterDamaged?.Invoke(gameObject, damage);
@@ -87,6 +88,11 @@ public class Damageable : MonoBehaviour
             return true; 
         }
         return false;
+    }
+
+    public void ResetLockVelocity()
+    {
+        LockVelocity = false;
     }
 
     public bool Heal(int healthRestore)
